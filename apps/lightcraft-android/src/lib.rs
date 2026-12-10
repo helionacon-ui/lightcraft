@@ -19,6 +19,7 @@ pub mod chooser;
 pub mod gestures;
 pub mod shell;
 pub mod storage;
+pub mod system_picker;
 
 use lightcraft_ui_egui::LightcraftApp;
 use lightcraft_ui_egui::pick::{PickKind, PickRequest};

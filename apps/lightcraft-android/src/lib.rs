@@ -16,6 +16,7 @@
 
 pub mod adaptive;
 pub mod chooser;
+pub mod gestures;
 pub mod shell;
 pub mod storage;
 
@@ -196,7 +197,6 @@ mod android {
     fn android_main(app: AndroidApp) {
         android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("LightCraft"));
         set_folders(app.internal_data_path().as_deref());
-        crate::storage::ask_for_all_files_access();
         let options = eframe::NativeOptions {
             android_app: Some(app.clone()),
             renderer: eframe::Renderer::Glow,
@@ -224,7 +224,11 @@ mod android {
     fn set_folders(private: Option<&std::path::Path>) {
         let mut vars = vec![("HOME", std::path::PathBuf::from(crate::storage::SHARED_STORAGE))];
         if let Some(private) = private {
-            vars.extend([("XDG_DATA_HOME", private.join("data")), ("XDG_CONFIG_HOME", private.join("config")), ("XDG_CACHE_HOME", private.join("cache"))]);
+            vars.extend([
+                ("XDG_DATA_HOME", private.join("data")),
+                ("XDG_CONFIG_HOME", private.join("config")),
+                ("XDG_CACHE_HOME", private.join("cache")),
+            ]);
         }
         for (key, path) in vars {
             let _ = std::fs::create_dir_all(&path);

@@ -1,0 +1,43 @@
+[package]
+name = "lightcraft-android"
+description = "LightCraft for Android phones and tablets: the desktop app in a NativeActivity"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# The workspace keeps unsafe code to crates/sysmem and crates/wincolor. Android needs it in this
+# crate alone, in three places: the `android_main` entry point (`#[unsafe(no_mangle)]`), setting
+# HOME before any thread starts, and taking the JavaVM and activity android-activity hands over
+# (src/storage.rs). So this crate denies it, and allows it on those items, each with a SAFETY comment.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "lightcraft_android"
+
+[dependencies]
+lightcraft-ui-egui = { workspace = true }
+lightcraft-engine = { workspace = true }
+lightcraft-raster = { workspace = true }
+lightcraft-codecs = { workspace = true }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "glow", "accesskit", "persistence", "links"] }
+serde_json = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { workspace = true, features = ["android-native-activity"] }
+winit = { version = "0.30", default-features = false, features = ["android-native-activity", "rwh_06"] }
+android_logger = "0.15"
+jni = "0.21"
+ndk-context = "0.1"

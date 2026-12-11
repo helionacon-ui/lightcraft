@@ -42,15 +42,17 @@ echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 nodes
-# Tries a few times, telling "isn't responding" dialogs to wait in between.
-tap_retry() { for _ in 1 2 3 4; do wait_dialogs; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tap_text "$1" && return 0; sleep 3; done; return 1; }
-echo "== choose ${TEST_FILE:=prueba.pdf} (in Recent, else in Downloads)"
-if ! tap_retry "$TEST_FILE"; then
-    adb shell input tap 73 192; sleep 3   # the picker's drawer
-    tap_retry "Downloads"; sleep 5; shot downloads
-    tap_retry "$TEST_FILE" || true
+# The picker (a 1080-wide screen): the first file row, the drawer button, Downloads in the drawer.
+in_picker() { front | grep -q documentsui; }
+echo "== choose the test file (first row of Recent, else of Downloads)"
+wait_dialogs; nodes | head -12
+adb shell input tap 290 626; sleep 6; wait_dialogs
+if in_picker; then
+    adb shell input tap 73 192; sleep 3; wait_dialogs
+    adb shell input tap 441 642; sleep 5; wait_dialogs; nodes | head -12; shot downloads
+    adb shell input tap 290 626; sleep 6; wait_dialogs
 fi
-sleep 12; wait_dialogs; front; shot after-pick
+sleep 8; front; shot after-pick
 
 echo "== log"
 adb logcat -d -v brief | grep -E "$tag|TEST|AndroidRuntime|FATAL|DEBUG   |libc    |craft\.android|RustStdoutStderr" | tail -150

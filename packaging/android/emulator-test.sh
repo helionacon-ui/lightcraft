@@ -30,13 +30,16 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:
 
 adb install -r "$apk"
 adb logcat -c
-echo "== start"; adb shell am start -n "$activity"; sleep 30; front; shot start
+# The emulator on a CI runner is slow: system apps that "aren't responding" are told to wait.
+wait_dialogs() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tap_text "Wait" >/dev/null || break; sleep 2; done; }
+sleep 20; wait_dialogs
+echo "== start"; adb shell am start -n "$activity"; sleep 30; wait_dialogs; front; shot start
 # A permission dialog in front? Allow it.
-nodes; tap_text "Allow" || tap_text "Allow all" || true; sleep 3; shot after-permission
+nodes; tap_text "Allow" || tap_text "Allow all" || true; sleep 3; wait_dialogs; shot after-permission
 
 echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
-adb shell input tap 3 3; sleep 8; front; shot picker
+adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 nodes
 echo "== choose prueba.jpg"
 tap_text "prueba.jpg" || true; sleep 2; nodes | head -20

@@ -4,9 +4,6 @@ name: Android emulator
 # runs packaging/android/emulator-test.sh: start, open the file picker, choose a file, read it.
 on:
   workflow_dispatch:
-  push:
-    branches: [android]
-    paths: ['packaging/android/emulator-test.sh', '.github/workflows/android-emulator.yml']
 
 permissions:
   contents: read

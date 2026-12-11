@@ -35,16 +35,17 @@ wait_dialogs() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/
 sleep 20; wait_dialogs
 echo "== start"; adb shell am start -n "$activity"; sleep 30; wait_dialogs; front; shot start
 # A permission dialog in front? Allow it.
-nodes; tap_text "Allow" || tap_text "Allow all" || true; sleep 3; wait_dialogs; shot after-permission
+for _ in 1 2 3; do nodes | head -5; tap_text "Allow" || tap_text "Allow all" || break; sleep 3; done; wait_dialogs; shot after-permission
 
 echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 nodes
-echo "== choose prueba.jpg"
-tap_text "prueba.jpg" || true; sleep 2; nodes | head -20
-tap_text "SELECT" || tap_text "Select" || tap_text "OPEN" || tap_text "Open" || true
-sleep 10; front; shot after-pick
+echo "== choose ${TEST_FILE:=prueba.jpg} in Downloads"
+adb shell input tap 73 192; sleep 3; nodes | head -30   # the picker's drawer
+tap_text "Downloads" || true; sleep 4; nodes | head -30; shot downloads
+tap_text "$TEST_FILE" || true
+sleep 12; wait_dialogs; front; shot after-pick
 
 echo "== log"
 adb logcat -d -v brief | grep -E "$tag|TEST|AndroidRuntime|FATAL|DEBUG   |libc    |craft\.android|RustStdoutStderr" | tail -150

@@ -109,6 +109,7 @@ if ! tap_row "$TEST_FILE"; then
     tap_row "$TEST_FILE" || nodes | head -20
 fi
 sleep 14; wait_dialogs; front; shot after-pick
+sleep 20; wait_dialogs; shot later
 
 echo "== log"
 adb logcat -d -v brief | grep -E "$tag|TEST|AndroidRuntime|FATAL|DEBUG   |libc    |craft\.android|RustStdoutStderr" | tail -150

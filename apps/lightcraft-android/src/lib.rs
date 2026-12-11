@@ -230,6 +230,12 @@ mod android {
                 let lightcraft = super::LightCraft::create(cc, chooser.clone())?;
                 let mut shell = super::shell::AndroidShell::new(lightcraft, Box::new(Activity(app)));
                 shell.chooser = Some(chooser);
+                // The emulator test runs the app's own File > Import Photos, so the whole path is tested.
+                shell.on_test = Some(Box::new(|lightcraft, _ctx| {
+                    log::info!("TEST: running file.addPhotos");
+                    let result = lightcraft_ui_egui::menus::run_ui_command(&mut lightcraft.app, "file.addPhotos", &serde_json::json!({}));
+                    log::info!("TEST: file.addPhotos answered {result:?}");
+                }));
                 Ok(Box::new(shell))
             }),
         );

@@ -69,7 +69,7 @@ public class CraftActivity extends NativeActivity {
             keyboardView = null; // The app falls back to NativeActivity's own keyboard call.
         }
         opened(getIntent());
-        new Thread(this::tidyCache, "tidy-cache").start();
+        // The library refers to imported photos where they are, so picked copies are kept.
     }
 
     @Override
@@ -179,23 +179,6 @@ public class CraftActivity extends NativeActivity {
             if (path == null || !new File(path).canRead()) path = copyToCache(uri);
             if (path != null) emit("O" + path);
         }, "open-with").start();
-    }
-
-    /** Copies of picked files older than two months are deleted, so they don't only pile up. */
-    private void tidyCache() {
-        try {
-            File[] old = new File(getFilesDir(), "picked").listFiles();
-            if (old == null) return;
-            long cutoff = System.currentTimeMillis() - 60L * 24 * 60 * 60 * 1000;
-            for (File dir : old) {
-                if (dir.lastModified() >= cutoff) continue;
-                File[] inside = dir.listFiles();
-                if (inside != null) for (File f : inside) f.delete();
-                dir.delete();
-            }
-        } catch (Exception ignored) {
-            // Tidying is best effort.
-        }
     }
 
     /** Opens the system picker; returns the ticket to {@link #take} its answer with. */

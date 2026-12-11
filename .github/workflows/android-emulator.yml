@@ -39,4 +39,4 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: UI_TAPS="${{ inputs.taps }}" bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.lightcraft LightCraft
+          script: TEST_FILE=prueba.jpg UI_TAPS="${{ inputs.taps }}" bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.lightcraft LightCraft

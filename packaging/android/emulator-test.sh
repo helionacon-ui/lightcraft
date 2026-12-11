@@ -42,10 +42,14 @@ echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 nodes
-echo "== choose ${TEST_FILE:=prueba.jpg} in Downloads"
-adb shell input tap 73 192; sleep 3; nodes | head -30   # the picker's drawer
-tap_text "Downloads" || true; sleep 5; nodes | head -30; shot downloads
-tap_text "$TEST_FILE" || { adb shell input tap 441 642; sleep 5; nodes | head -30; shot downloads-2; tap_text "$TEST_FILE" || true; }
+# Tries a few times, telling "isn't responding" dialogs to wait in between.
+tap_retry() { for _ in 1 2 3 4; do wait_dialogs; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tap_text "$1" && return 0; sleep 3; done; return 1; }
+echo "== choose ${TEST_FILE:=prueba.pdf} (in Recent, else in Downloads)"
+if ! tap_retry "$TEST_FILE"; then
+    adb shell input tap 73 192; sleep 3   # the picker's drawer
+    tap_retry "Downloads"; sleep 5; shot downloads
+    tap_retry "$TEST_FILE" || true
+fi
 sleep 12; wait_dialogs; front; shot after-pick
 
 echo "== log"

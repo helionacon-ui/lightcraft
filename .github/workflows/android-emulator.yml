@@ -8,6 +8,12 @@ on:
       taps:
         description: 'Taps in the app ("x,y x,y"), instead of the test request'
         default: ''
+      pre:
+        description: 'Taps before the test request ("x,y x,y")'
+        default: ''
+      post:
+        description: 'Taps after the pick ("x,y x,y")'
+        default: ''
 
 permissions:
   contents: read
@@ -39,4 +45,4 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: TEST_FILE=prueba.jpg UI_TAPS="${{ inputs.taps }}" bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.lightcraft LightCraft
+          script: TEST_FILE=prueba.jpg PRE_TAPS="${{ inputs.pre }}" POST_TAPS="${{ inputs.post }}" UI_TAPS="${{ inputs.taps }}" bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.lightcraft LightCraft

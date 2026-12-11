@@ -76,6 +76,9 @@ if [[ -n "${UI_TAPS:-}" ]]; then
         sleep 5; wait_dialogs; front; shot "tap-$n"
     done
 else
+# PRE_TAPS="x,y x,y": taps that clear what is in front at first start (a notice, the tour), before the request.
+n=0
+for tap in ${PRE_TAPS:-}; do n=$((n + 1)); adb shell input swipe "${tap%,*}" "${tap#*,}" "${tap%,*}" "${tap#*,}" 150; sleep 4; shot "pre-$n"; done
 echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
@@ -110,6 +113,9 @@ if ! tap_row "$TEST_FILE"; then
 fi
 sleep 14; wait_dialogs; front; shot after-pick
 sleep 20; wait_dialogs; shot later
+# POST_TAPS: taps after the pick (the app's own confirmation), a screenshot after each.
+n=0
+for tap in ${POST_TAPS:-}; do n=$((n + 1)); adb shell input swipe "${tap%,*}" "${tap#*,}" "${tap%,*}" "${tap#*,}" 150; sleep 12; shot "post-$n"; done
 
 echo "== log"
 adb logcat -d -v brief | grep -E "$tag|TEST|AndroidRuntime|FATAL|DEBUG   |libc    |craft\.android|RustStdoutStderr" | tail -150

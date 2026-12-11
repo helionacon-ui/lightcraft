@@ -3,8 +3,8 @@
 //! The desktop app itself, [`LightcraftApp`] with the library, develop, masks, export, slideshow
 //! and print it has on the desktop, in a NativeActivity. What differs on Android:
 //!
-//! * Library: kept in `Pictures/LightCraft Library` where Android lets the app write there, else
-//!   in the app's own folder ([`default_library`]); another library opens from the menu.
+//! * Library: kept in the app's private storage ([`default_library`]); photos stay where they
+//!   are. Another library opens from the menu.
 //! * Files: every Open, Import, Folder and Save goes through an in-app chooser ([`chooser`]) over
 //!   shared storage. The first start asks once for "All files access".
 //! * Rendering: OpenGL ES (glow) draws the window; LightCraft's own GPU renderer finds its device
@@ -27,34 +27,20 @@ pub mod system_picker;
 use lightcraft_ui_egui::LightcraftApp;
 use lightcraft_ui_egui::pick::{PickKind, PickRequest};
 
-/// LightCraft's own folder in shared storage: readable and writable with no permission.
-const OWN_FOLDER: &str = "Android/data/ai.storyteller.lightcraft/files";
-
-/// Whether a catalog can be kept in `dir` (a file that is not a photo can be written there).
-fn can_keep_a_library(dir: &std::path::Path) -> bool {
-    if std::fs::create_dir_all(dir).is_err() {
-        return false;
-    }
-    let probe = dir.join(".lightcraft-write-test");
-    let ok = std::fs::write(&probe, b"").is_ok();
-    let _ = std::fs::remove_file(&probe);
-    ok
-}
-
-/// Where the library is kept unless the person opens another: `Pictures/LightCraft Library`
-/// when Android lets the app write there (All files access), else the app's own folder. A library
-/// already in the app's own folder stays the one in use, so a later grant doesn't hide it.
+/// Where the library is kept unless the person opens another: the app's private storage, where
+/// the catalog can be locked and written with no permission (Android's shared storage has no
+/// file locks, so a library there opens with a warning every time). Photos stay where they are;
+/// the library holds the catalog and previews. A library an earlier build made in
+/// `Pictures/LightCraft Library` stays the one in use.
 pub fn default_library() -> std::path::PathBuf {
-    let shared = std::path::Path::new(storage::SHARED_STORAGE);
-    let pictures = shared.join("Pictures").join("LightCraft Library");
-    let own = shared.join(OWN_FOLDER).join("LightCraft Library");
-    if pictures.is_dir() && can_keep_a_library(&pictures) {
+    let pictures = std::path::Path::new(storage::SHARED_STORAGE).join("Pictures").join("LightCraft Library");
+    if pictures.join("catalog.lock").exists() {
         return pictures;
     }
-    if own.is_dir() || !can_keep_a_library(&pictures) {
-        return own;
+    match std::env::var_os("XDG_DATA_HOME") {
+        Some(private) => std::path::PathBuf::from(private).join("LightCraft Library"),
+        None => pictures,
     }
-    pictures
 }
 
 /// `<config>/ui.json`, the desktop's settings file.

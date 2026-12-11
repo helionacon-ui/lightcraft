@@ -38,9 +38,16 @@ echo "== start"; adb shell am start -n "$activity"; sleep 30; wait_dialogs; fron
 # A permission dialog in front? Allow it.
 for _ in 1 2 3; do nodes | head -5; tap_text "Allow" || tap_text "Allow all" || break; sleep 3; done; wait_dialogs; shot after-permission
 
+# UI_TAPS="x,y x,y …": taps in the app itself, a screenshot after each, to reach the picker the
+# way a person does. When given, the app is not asked to open its picker by the test request.
+if [[ -n "${UI_TAPS:-}" ]]; then
+    n=0
+    for tap in $UI_TAPS; do n=$((n + 1)); adb shell input tap "${tap%,*}" "${tap#*,}"; sleep 4; wait_dialogs; front; shot "tap-$n"; done
+else
 echo "== ask the app to open its picker"
 adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
+fi
 nodes
 # The picker (a 1080-wide screen): the first file row, the drawer button, Downloads in the drawer.
 in_picker() { front | grep -q documentsui; }

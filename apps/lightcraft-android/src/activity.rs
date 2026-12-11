@@ -13,6 +13,8 @@ pub enum FromActivity {
     Enter,
     /// A file another app asked this one to open.
     Open(PathBuf),
+    /// The emulator test asks the app to open its file picker, as the app's own Open does.
+    TestPick,
     /// A saved working copy (by file name) could not be written back to its document.
     NotWrittenBack(String),
 }
@@ -26,6 +28,7 @@ pub fn parse(event: &str) -> Option<FromActivity> {
         'T' if !rest.is_empty() => Some(FromActivity::Text(rest.to_owned())),
         'B' => Some(FromActivity::Backspace),
         'E' => Some(FromActivity::Enter),
+        'P' => Some(FromActivity::TestPick),
         'O' if !rest.is_empty() => Some(FromActivity::Open(PathBuf::from(rest))),
         'W' if !rest.is_empty() => Some(FromActivity::NotWrittenBack(rest.to_owned())),
         _ => None,

@@ -14,6 +14,9 @@
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+/// The app's name, as its messages say it.
+pub const APP_NAME: &str = "LightCraft";
+
 pub mod activity;
 pub mod adaptive;
 pub mod chooser;

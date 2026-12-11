@@ -16,7 +16,8 @@ front() { adb shell dumpsys activity activities | grep -E "topResumedActivity|mR
 nodes() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | tr '>' '>\n' | grep -o 'text="[^"]\+"[^>]*bounds="[^"]*"' | sed -E 's/text="([^"]*)".*bounds="([^"]*)"/\2 \1/' | head -60; }
 tap_text() {
     local bounds
-    bounds="$(adb shell cat /sdcard/ui.xml | tr '>' '>\n' | grep "text=\"$1\"" | grep -o 'bounds="[^"]*"' | head -1 | grep -o '[0-9]\+' | tr '\n' ' ')"
+    bounds="$(adb shell cat /sdcard/ui.xml | tr '>' '>\n' | grep "text=\"$1\"" | grep -o 'bounds="[^"]*"' | grep -v '\[0,0\]\[0,0\]' | tail -1 | grep -o '[0-9]\+' | tr '\n' ' ')"
+    echo "tap $1 at $bounds"
     [[ -z "$bounds" ]] && { echo "no node with text $1"; return 1; }
     read -r x1 y1 x2 y2 <<< "$bounds"
     adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
@@ -43,8 +44,8 @@ adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 nodes
 echo "== choose ${TEST_FILE:=prueba.jpg} in Downloads"
 adb shell input tap 73 192; sleep 3; nodes | head -30   # the picker's drawer
-tap_text "Downloads" || true; sleep 4; nodes | head -30; shot downloads
-tap_text "$TEST_FILE" || true
+tap_text "Downloads" || true; sleep 5; nodes | head -30; shot downloads
+tap_text "$TEST_FILE" || { adb shell input tap 441 642; sleep 5; nodes | head -30; shot downloads-2; tap_text "$TEST_FILE" || true; }
 sleep 12; wait_dialogs; front; shot after-pick
 
 echo "== log"
